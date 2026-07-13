@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Sukuty: Penjaga Hutan Purba</title>
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.min.js"></script>
+    <style>
+        body { margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; background: #222; }
+        canvas { border: 2px solid #fff; }
+    </style>
+</head>
+<body>
+
+<script>
+const config = {
+    type: Phaser.AUTO,
+    width: 800,
+    height: 600,
+    physics: { default: 'arcade', arcade: { gravity: { y: 300 }, debug: false } },
+    scene: { preload: preload, create: create, update: update }
+};
+
+const game = new Phaser.Game(config);
+
+let sukuty, cursors, glow, isLit = false;
+
+function preload() {
+    // Simulasi aset visual
+    this.load.image('sky', 'https://labs.phaser.io/assets/skies/space3.png');
+}
+
+function create() {
+    this.add.image(400, 300, 'sky');
+
+    // Sukuty (Roh kecil)
+    sukuty = this.physics.add.sprite(100, 450, null).setCircle(20);
+    sukuty.body.setCollideWorldBounds(true);
+    
+    // Objek Cahaya (Glow)
+    glow = this.add.circle(700, 500, 20, 0xffff00);
+    this.physics.add.existing(glow, true);
+
+    cursors = this.input.keyboard.createCursorKeys();
+
+    // Teks instruksi
+    this.add.text(10, 10, 'Gunakan panah untuk bergerak. Sentuh lingkaran kuning!', { fill: '#fff' });
+}
+
+function update() {
+    if (cursors.left.isDown) sukuty.setVelocityX(-160);
+    else if (cursors.right.isDown) sukuty.setVelocityX(160);
+    else sukuty.setVelocityX(0);
+
+    if (cursors.up.isDown && sukuty.body.touching.down) sukuty.setVelocityY(-330);
+
+    // Mekanisme "The Glow" (Pemulihan)
+    if (!isLit && Phaser.Geom.Intersects.RectangleToRectangle(sukuty.getBounds(), glow.getBounds())) {
+        isLit = true;
+        this.cameras.main.setBackgroundColor('#2d6a4f'); // Hutan berubah menjadi hijau
+        glow.destroy();
+    }
+}
+</script>
+</body>
+</html>
